@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - run: ruff check .
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Unit + API tests (real weights if committed, otherwise dummy models)
+        run: pytest -q
+        env:
+          ENABLE_GRADIO: "0"
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ensure model files exist for the image
+        run: |
+          if [ ! -f models/detector.pt ]; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+            python scripts/make_dummy_models.py models
+          fi
+      - run: docker build -t mirror-that-lies:${{ github.sha }} .
+      - name: Smoke test the container
+        run: |
+          docker run -d -p 8000:8000 --name api mirror-that-lies:${{ github.sha }}
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf localhost:8000/health | grep '"status":"ok"'

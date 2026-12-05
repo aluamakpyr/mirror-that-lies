@@ -1,0 +1,7 @@
+.git
+mlruns
+notebooks
+outputs
+__pycache__
+*.ipynb
+tests
