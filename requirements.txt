@@ -1,0 +1,8 @@
+# torch (CPU) is installed separately in the Dockerfile / CI:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+pillow>=10.0
+numpy>=1.24
+gradio>=4.0
