@@ -1,0 +1,39 @@
+{
+  "version": "v1.0.0",
+  "threshold": 0.5,
+  "z_dim": 128,
+  "img_size": 64,
+  "created": "2026-12-12T06:17:59",
+  "generator": "WGAN-GP",
+  "detector": "SmallCNN seed 0",
+  "detector_metrics": {
+    "acc": [
+      1.0,
+      0.0
+    ],
+    "auc": [
+      1.0,
+      0.0
+    ],
+    "fpr_real": [
+      0.0,
+      0.0
+    ],
+    "recall_wgangp": [
+      1.0,
+      0.0
+    ],
+    "recall_dcgan_unseen": [
+      0.0,
+      0.0
+    ],
+    "recall_vae_unseen": [
+      0.0,
+      0.0
+    ]
+  },
+  "fid_wgangp": [
+    301.8823750813802,
+    0.3664760092277389
+  ]
+}
